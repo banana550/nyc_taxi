@@ -52,8 +52,12 @@ class App(tk.Tk):
 
         self.output = tk.Text(self, width=70, height=14, state="disabled")
         self.output.grid(row=row + 3, column=0, columnspan=2, padx=12)
-        self.status = tk.Label(self, text="Готово", anchor="w", wraplength=560, justify="left")
-        self.status.grid(row=row + 4, column=0, columnspan=2, sticky="w", padx=12, pady=8)
+        self.status = tk.Label(
+            self, text="Готово", anchor="w", wraplength=560, justify="left"
+        )
+        self.status.grid(
+            row=row + 4, column=0, columnspan=2, sticky="w", padx=12, pady=8
+        )
 
         self.after(100, self.poll)
 
@@ -94,6 +98,8 @@ class App(tk.Tk):
             self.results.put(("ok", call(*args)))
         except ApiError as error:
             self.results.put(("error", str(error)))
+        except Exception as error:  # noqa: BLE001
+            self.results.put(("error", f"Ошибка клиента: {error}"))
 
     def poll(self):
         """Раз в 100 мс проверяет очередь и обновляет окно."""

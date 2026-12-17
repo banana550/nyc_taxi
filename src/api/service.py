@@ -28,20 +28,20 @@ def load():
         model = joblib.load(config.model_path())
     else:
         model = None
-        logging.warning("Файл модели не найден: %s", config.model_path())
+        logging.warning("Файл модели не найден: %s", config.model_path())  # noqa: LOG015
 
     if os.path.exists(config.features_path()):
         data = pd.read_parquet(config.features_path())
     else:
         data = None
-        logging.warning("Файл витрины не найден: %s", config.features_path())
+        logging.warning("Файл витрины не найден: %s", config.features_path())  # noqa: LOG015
 
     if os.path.exists(config.importance_path()):
         with open(config.importance_path(), encoding="utf-8") as file:
             importance = json.load(file)
     else:
         importance = []
-        logging.warning("Файл важности не найден: %s", config.importance_path())
+        logging.warning("Файл важности не найден: %s", config.importance_path())  # noqa: LOG015
 
 
 def model_ready():
@@ -69,9 +69,11 @@ def group_stats(name):
     if name not in GROUPS:
         return None
     fares = data[data["target_card"] == GROUPS[name]]["fare_amount"]
+    if fares.empty:  # в витрине нет поездок этой группы
+        return None
     return {
         "group": name,
-        "count": int(len(fares)),
+        "count": len(fares),
         "median": float(fares.median()),
         "mean": float(fares.mean()),
         "missing_share": float(fares.isna().mean()),
